@@ -28,13 +28,3 @@ jobs:
       - run: python build.py
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: pip install playwright && python smoke.py
-      - name: Enable Pages if available
-        run: gh api repos/{owner}/{repo}/pages || gh api -X POST repos/{owner}/{repo}/pages -f build_type=workflow
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-      - uses: actions/deploy-pages@v4
