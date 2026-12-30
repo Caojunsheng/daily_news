@@ -10,8 +10,11 @@ with sync_playwright() as p:
   t.goto('http://localhost:'+str(h.server_port))
   t.wait_for_selector('article')
   assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.click('#expand');assert t.locator('#full').is_visible();t.click('#full button')
+  if t.evaluate('D.times.length>0'):
+   t.click('#start');t.wait_for_function('A.currentTime>0.1');t.click('#expand');t.click('#next');t.wait_for_function('cur.i===1');t.click('#play');t.click('#full button')
   t.click('[data-k=fav]')
-  t.get_by_text('收藏',exact=True).click()
+  t.locator('#tabs').get_by_text('收藏',exact=True).click()
   assert t.locator('article').count()==1
   t.fill('#q','人工智能法')
   assert t.locator('article').count()>=1

@@ -2,7 +2,7 @@
 
 [早报网站](https://caojunsheng.github.io/daily_news/) · [音频](https://github.com/Caojunsheng/daily_news/releases) · [发布记录](https://github.com/Caojunsheng/daily_news/actions)
 
-北京时间 07:30 截稿，生成后发布。2026-12-29 和 30 为原 08:00 版的历史精编。手机可通过 Safari 添加到主屏幕。收藏和进度仅在当前浏览器保存。快速版朗读各条摘要，时长随内容和设备语速变化。
+北京时间 07:30 截稿，生成后发布。2026-12-29 和 30 为原 08:00 版的历史精编。手机可通过 Safari 添加到主屏幕。收藏和进度仅在当前浏览器保存。完整稿另合成新闻男声速览，短精编不重复生成速览。点击底部封面展开播放器，快速版朗读各条摘要，时长随内容和设备语速变化。
 
 ## 编辑
 新增 news/YYYY/MM/YYYY-MM-DD.md。一级标题为日期，二级标题为中国或国际，三级标题为新闻标题。下方写一句摘要、正文段落、独立一行的 Markdown 来源链接。纯文本，不嵌 HTML。公开内容不含私人信息。
