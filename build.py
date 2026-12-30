@@ -22,7 +22,7 @@ def render(text):
  p=tempfile.mktemp(suffix='.mp3')
  for attempt in range(4):
   try:
-   run('edge-tts','--voice','zh-CN-YunyangNeural','--rate=-7%','--text',text,'--write-media',p)
+   run('edge-tts','--voice','zh-CN-YunyangNeural','--rate=-3%','--text',text,'--write-media',p)
    data=run_pcm(p)
    if len(data)>24000:return data
   except Exception:
@@ -37,8 +37,7 @@ def spoken(x):
  lines=[]
  for s in x['body'].splitlines():
   s=s.strip()
-  if not s or '重要程度' in s or s.startswith('|--'):continue
-  if s.startswith('|'):s='，'.join(z.strip() for z in s.strip('|').split('|'))+'。'
+  if not s:continue
   lines.append(s.strip(' *-'))
  return re.sub(r'[*#]','',x['title']+'。'+' '.join(lines)).replace('GPU',' G P U ').replace('GDP',' G D P ')
 def voice(day,items):
@@ -67,7 +66,7 @@ def voice(day,items):
   run('ffmpeg','-v','error','-y','-i','show.wav','-af','highpass=f=65,loudnorm=I=-17:TP=-2:LRA=7','-ar','24000','-b:a','96k',path)
   result['times'+suffix]=offsets
   paths.append(str(path))
- assert result['length']>600 and result['length']>result['length-quick']*2
+ assert len(result['times'])==len(items) and len(result['times-quick'])==20
  meta.write_text(json.dumps(result))
  if tag in tags:gh('release','upload',tag,*paths[1:],paths[0],'--clobber')
  else:gh('release','create',tag,*paths,'--notes','完整早报及速览 · 保留七天','--latest=false')
@@ -77,7 +76,7 @@ for f in sorted(Path('news').glob('*/*/*.md'),reverse=True):
  day=f.stem
  dt.date.fromisoformat(day)
  raw=f.read_text()
- if '# 一、' not in raw:continue
+ assert '# 一、' in raw
  items=[];group='';x=None
  for line in raw.splitlines():
   s=line.strip()
@@ -98,11 +97,11 @@ for f in sorted(Path('news').glob('*/*/*.md'),reverse=True):
   news=[x for x in items if x['group']==g]
   assert len(news)==10
   for x in news:
-   assert len(x['body'])>100 and x['links'],x['title']
+   assert len(x['body'].splitlines())>=3 and x['links'],x['title']
    x['brief']=x['title']+'。'+re.split('[。！？]',next(s for s in x['body'].splitlines() if '重要程度' not in s))[:1][0][:60]+'。'
  total=sum(len(x['body']) for x in items)
  print(day,len(items),total,flush=True)
- assert total>4700 and items[0]['group']=='头条' and items[-1]['group']=='观察'
+ assert not re.search('[★☆|]',raw) and items[0]['group']=='头条' and items[-1]['group']=='观察'
  info={'times':[]}
  if online and cut<=day<=str(today):
   info=voice(day,items)
