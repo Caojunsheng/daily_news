@@ -1,173 +1,189 @@
-<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>晨间 · Morning Brief</title>
-<link rel=manifest href=app.webmanifest><link rel=icon href=icon.svg>
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>晨间 · 每日新闻早报</title><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg">
 <style>
-*{box-sizing:border-box}body{--bg:#f7f6f0;--ink:#153d37;--mut:#5d7069;--line:#153d3725;--card:white;margin:auto;max-width:940px;padding:0 5% 210px;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif}body.dark{--bg:#102522;--ink:#edeee6;--line:#ffffff33;--mut:#acc4ba;--card:#213c36;color-scheme:dark}
-header,nav,.row,footer,section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:22px 0;font-size:22px}header img{width:37px}.grow{flex:1}small,label{font-size:13px;color:var(--mut)}button,input,select,a{font:inherit;color:inherit}button,select,input{border:1px solid var(--line);border-radius:24px;padding:7px 14px;background:transparent;cursor:pointer;font-size:14px}button:hover,.on{background:var(--ink);color:var(--bg)}section{background:#103f39;color:white;padding:30px;border-radius:24px;position:relative;overflow:hidden;isolation:isolate}section:before{content:'';position:absolute;width:300px;height:300px;border-radius:50%;right:-50px;top:20px;background:repeating-linear-gradient(transparent 0 10px,#103f39 10px 13px),linear-gradient(#ffda88,#fa775e);z-index:-1}section div{width:73%;text-shadow:0 1px 6px #133}section button{background:white;color:#143e37;font-weight:bold;margin:4px 4px 0 0}section button:first-of-type{background:#ffbd83}h1{font: bold 32px/1.4 serif;margin:12px 0}nav{margin:20px 0;gap:7px}article{padding:18px 0;border-bottom:1px solid var(--line);scroll-margin-top:10px}article.active{border-left:4px solid coral;padding-left:14px}h3{margin:6px 0;cursor:pointer;font-size:1.12em}p{white-space:pre-line;margin:6px 0;color:var(--mut);cursor:pointer}a{overflow-wrap:anywhere;font-size:13px}article button{padding:4px 10px}footer{position:fixed;bottom:0;left:0;width:100%;padding:12px max(4%,calc(50% - 380px)) calc(12px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -3px 28px #0001;gap:6px}footer b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%;font-size:14px}footer button,footer select{padding:6px 9px}input[type=range]{width:100%;padding:0;accent-color:coral}#play{background:#faab72;color:#142d29}#q{width:100%;cursor:text}#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:15px 0}#cal button{padding:5px}#cal :disabled{opacity:.4;border:0}details{margin:12px 0}summary{cursor:pointer}small{overflow-wrap:anywhere}
-@media(max-width:650px){section{padding:20px}section div{width:100%}section:before{opacity:.24}h1{font-size:25px}header small{display:none}button,select{padding:6px 10px}footer{gap:4px}footer button,footer select{font-size:13px;padding:7px}body{padding-bottom:235px}}
-</style><style>
-body{--ink:#21212b;--mut:#6d6b74;--bg:#faf9f6;--accent:#ba4225;max-width:1040px;padding-inline:clamp(16px,5vw,64px);padding-bottom:205px}
-body.dark{--ink:#fff6e9;--bg:#171720;--card:#252530;--mut:#bcbac5;--accent:#ffac88;--line:#ffffff22}
-header{padding:26px 0}header small,#date{letter-spacing:2px;font-weight:600;font-size:12px}header img{border-radius:10px}
-section{background:none;color:inherit;padding:16px 0 28px;display:grid;grid-template-columns:32% 1fr;gap:5%;overflow:visible}
-section:before{display:none}section div{width:auto;text-shadow:none}
-#date{color:var(--accent)}h1{font:bold clamp(24px,3.3vw,37px)/1.35 system-ui;letter-spacing:-.8px;margin:14px 0}
-#stat{color:var(--mut);font-size:14px}
-.cover{display:block;width:100%;border-radius:9%;box-shadow:0 12px 24px #6f331323}
-button{transition:.2s}#start,#play{background:#ed623e;color:white;border:0;padding:12px 21px}#fast{background:var(--card);color:var(--ink);padding:11px 15px}
-#tabs{border-bottom:1px solid var(--line);padding:0 0 14px;margin:10px 0;flex-wrap:nowrap;overflow:auto;scrollbar-width:none}#tabs button{flex-shrink:0;border:none;font-weight:600}
-#q{background:var(--card);padding:10px 18px}
-details{color:var(--mut);font-size:14px}summary{cursor:pointer}details .row{margin-top:10px}
-#count{font-size:20px}
-article{position:relative;padding:23px 0 22px 65px}
-article:before{content:attr(data-no);position:absolute;left:0;top:25px;background:#ef754917;color:var(--accent);font-weight:bold;font-size:17px;width:46px;line-height:46px;text-align:center;border-radius:50%}
-article.active{border:0;border-bottom:1px solid var(--line);padding-left:65px;background:linear-gradient(90deg,transparent,#f8804911)}
-article.active:before{content:'▶';background:#ed623e;color:white}article small{color:var(--accent);font-weight:600}article h3{font-size:1.16em}article p{line-height:1.85}article a{color:var(--mut)}
-footer{border-radius:22px;max-width:870px;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:94%;box-shadow:0 6px 38px #1a112421;border:1px solid var(--line);padding:12px 16px;gap:10px;justify-content:center}
-footer button,footer select{border:none;padding:6px 9px;font-weight:600}footer b{cursor:pointer;max-width:58%}
-#mini{width:42px;cursor:pointer}#seek{order:5;margin:0;accent-color:#ec613c}
-#full{display:none;text-align:center;width:100%}#full svg{width:min(30vh,320px);margin:14px auto}#words{white-space:pre-line;overflow:auto;max-height:18vh;color:var(--mut);line-height:1.9}
-footer.big{padding:20px max(18px,calc(50% - 310px)) calc(24px + env(safe-area-inset-bottom));border-radius:0;width:100%;max-width:none;bottom:0;height:100dvh;overflow:auto;align-content:center}
-.big #full{display:block}.big #expand,.big #mini,.big .grow,.big #title{display:none}.big #clock{width:100%;text-align:center}.big #seek{order:0}.big #play{padding:17px 25px}#largeTitle{margin:15px auto 8px;font-size:21px}
-#expand{background:none;color:var(--ink);margin-left:auto}#dock{display:none}
-@media(max-width:700px){header{padding:16px 0}section{display:block;text-align:center;padding:6px 0 18px}section .cover{width:min(54vw,230px);margin:0 auto 20px}h1{font-size:23px;margin:9px 0}section br{display:none}#stat{margin-bottom:10px;font-size:13px}
-article,article.active{padding-left:0}article:before{display:none}footer{bottom:calc(58px + env(safe-area-inset-bottom));gap:5px;padding:10px;border-radius:16px}footer:not(.big) :is(#prev,#skip,#back,#rate,#clock){display:none}footer:not(.big) #play{padding:9px 12px}footer:not(.big) #title{max-width:calc(100% - 183px);font-size:13px}#mini{width:36px}#expand{padding:5px}footer.big{z-index:3;align-content:safe center}#dock{display:flex;background:var(--bg);position:fixed;bottom:0;left:0;right:0;justify-content:space-around;margin:0;padding:5px 0 calc(6px + env(safe-area-inset-bottom))}#dock button{border:0;font-weight:600;padding:9px}#tabs button{padding:6px 10px}}
-</style>
-
-<header><img src=icon.svg alt=""><strong>晨间</strong><small> MORNING BRIEF</small><span class=grow></span><button id=size>Aa</button><button id=theme>◐ 夜间</button></header>
-<section><div id=album></div><div><span id=date></span><h1 id=head>正在加载早报…</h1><div id=stat></div><br><button id=start>▶ 收听本期</button><button id=fast>快速早报</button></div></section>
-<nav id=tabs></nav><div id=archive></div><input id=q placeholder="搜索全部日期、标题与正文" type=search>
-<details><summary>播放设置与下载</summary><div class=row><label><input type=checkbox checked id=follow>跟随文字</label><label><input type=checkbox id=loop>连播往期</label><select id=sleep><option value=0>定时关闭</option><option value=10>10分钟</option><option value=30>30分钟</option><option value=60>60分钟</option></select><button id=save>缓存本期</button><a id=down download>下载 MP3</a><button id=mark>收藏本期</button></div></details>
-<div class=row><strong id=count></strong><span class=grow></span><button id=listplay>▶ 播放列表</button></div>
+*{box-sizing:border-box}
+body{--ink:#202137;--mut:#686775;--bg:#faf8f4;--paper:#fffefa;--line:#2921331c;--hot:#b6381c;--soft:#ffeadf;margin:auto;padding:0 20px 20vh;max-width:820px;color:var(--ink);background:var(--bg);font:16px/1.8 system-ui,sans-serif}
+body.dark{--ink:#f9f4e9;--mut:#bebbc9;--bg:#171720;--paper:#242431;--line:#ffffff26;--hot:#ffac89;--soft:#492d28;color-scheme:dark}
+header,.row,.controls,.modes{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:24px 0;font-size:22px}header img{width:34px}header small{letter-spacing:2px;font-size:11px}
+.grow{flex:1}button,select,a{color:inherit;font:inherit;cursor:pointer;font-size:14px}button,select{background:var(--paper);border:1px solid var(--line);border-radius:32px;min-height:42px;padding:5px 14px}
+:disabled{opacity:.42;cursor:default}button:not(:disabled):hover,button[aria-pressed=true]{background:var(--soft);color:var(--hot)}
+small,#meta{color:var(--mut);font-size:13px}a{color:var(--hot);overflow-wrap:anywhere}
+section{display:grid;grid-template-columns:29% 1fr;gap:5%;align-items:center;margin:12px 0 26px}
+.cover{width:100%;display:block;box-shadow:0 10px 24px #892c151c;border-radius:10%}
+#date{font-size:16px;font-weight:600}h1{font-size:clamp(22px,3vw,32px);line-height:1.4;margin:14px 0 6px}#meta{margin-bottom:15px}
+.player{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 25px #1512220b;padding:12px 20px}
+#now{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:600;font-size:15px}
+#time{font-variant-numeric:tabular-nums}
+#seek{width:100%;margin:0;display:block;height:28px;accent-color:#e7603d}
+.controls{justify-content:center;gap:12px}
+.controls button,.controls select{border:0;padding:4px 10px;font-weight:600}
+#play{background:#cb4626;color:white;padding:6px 24px}
+.tools{margin:24px 0 12px;gap:10px}
+#chapter{flex:1;min-width:135px;width:0;text-overflow:ellipsis}
+#search{display:block;width:100%;background:transparent;color:inherit;font:inherit;border:0;border-bottom:1px solid var(--line);padding:10px 4px}
+article{padding:23px 0;border-bottom:1px solid var(--line);scroll-margin-top:180px}
+article.active h2{color:var(--hot)}
+h2{margin:8px 0 14px;line-height:1.5;font-size:1.27em}
+p{margin:.65em 0;overflow-wrap:anywhere}article a{margin-right:18px}article button{font-variant-numeric:tabular-nums;color:var(--hot)}
+.flag{font-size:.85em;color:var(--mut)}
+[hidden]{display:none!important}
+@media(max-width:600px){
+body{padding-inline:14px}header{padding:16px 0;gap:6px}header small{display:none}
+section{display:flex;flex-direction:column;text-align:center;gap:18px}#album{width:min(45vw,190px)}.modes{justify-content:center}
+.player{padding:10px 9px;border-radius:15px}.controls{gap:1px;justify-content:space-around}.controls button,.controls select{font-size:13px;padding:4px 6px}#play{padding:5px 12px}
+.tools{gap:6px}.tools button,.tools a{font-size:13px;padding:4px 8px}.tools select{max-width:100%}
+#now{font-size:14px}#time{font-size:12px}main{padding:0 4px}article{scroll-margin-top:175px}
+}
+@media(max-width:365px){.controls button,.controls select{font-size:12px;padding:4px}#play{padding:4px 7px}}
+</style></head>
+<body>
+<header><img src="icon.svg" alt=""><strong>晨间</strong><small>MORNING BRIEF</small><span class="grow"></span><button id="font" aria-label="调整正文字号">字号</button><button id="theme">夜间</button></header>
+<section><div id="album"></div><div><select aria-label="选择早报日期" id="date"></select><h1 id="headline">正在加载早报…</h1><div id="meta"></div>
+<div class="modes"><button id="full">完整版</button><button id="quick">速览</button></div></div></section>
+<div class="player">
+<div class="row"><div class="grow" id="now"></div><small id="time"></small></div>
+<input type="range" id="seek" aria-label="播放进度" min="0" max="1" step="0.1" value="0">
+<div class="controls"><button id="prev">上条</button><button id="back" aria-label="后退十五秒">−15s</button><button id="play">▶ 播放</button><button id="skip" aria-label="前进十五秒">+15s</button><button id="next">下条</button><select id="rate" aria-label="播放速度"><option value=".75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+<small id="notice" role="status"></small></div>
+<div class="row tools"><select id="chapter" aria-label="跳转章节"></select><button id="save">离线保存</button><a id="download" download>下载音频</a></div>
+<input type="search" id="search" placeholder="在本期全文中查找" aria-label="搜索本期">
 <main></main>
-<nav id=dock><button onclick="jump('今日')">首页</button><button onclick="jump('归档')">往期</button><button onclick="jump('播放')">播放</button><button onclick="jump('稍后听')">稍后听</button><button onclick="jump('收藏')">我的</button></nav>
-<footer><div id=full><button onclick="expand()">⌄ 收起播放器</button><div id=sleeve></div><h2 id=largeTitle></h2><div id=words></div></div><div id=mini></div><b id=title>选择一条新闻开始</b><span class=grow></span><small id=clock></small><input type=range min=0 max=1000 value=0 id=seek aria-label=本期进度><button id=prev>上条</button><button id=back>−15s</button><button id=play>▶ 播放</button><button id=skip>+15s</button><button id=next>下条</button><select id=rate aria-label=播放速度><option>0.75</option><option selected value=1>1×</option><option>1.25</option><option>1.5</option><option>2</option></select><button id=expand aria-label="展开播放器">⌃</button></footer>
 <script>
-const $=s=>document.querySelector(s),L=localStorage,A=new Audio,S=window.speechSynthesis,esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
-let days,D,all,shown,tab='今日',queue=[],pos=0,cur,quick=false,gen=0,running=false,month,timer,loaded='',url
-function style(){document.body.classList.toggle('dark',L.dark==='1');$('main').style.fontSize=(L.font||16)+'px'}
-style();$('#theme').onclick=()=>{L.dark=L.dark==='1'?0:1;style()};$('#size').onclick=()=>{L.font=+(L.font||16)>=22?16:+(L.font||16)+2;style()}
 function art(d){
- const a=Number(d.day.slice(8,10)),sun=195+(a%4)*17
+ const a=Number(d.day.slice(-2)),sun=195+(a%4)*17
  return `<svg class="cover" viewBox="0 0 360 360" aria-label="晨间日出封面" style="filter:hue-rotate(${a%5*6-12}deg)">
  <defs><linearGradient id="peach" x2="0" y2="1"><stop stop-color="#ffeeda"/><stop offset="1" stop-color="#ffab68"/></linearGradient></defs>
  <rect width="360" height="360" fill="url(#peach)"/>
  <circle cx="${sun}" cy="208" r="100" fill="#fe6436"/>
  <g fill="#322738" font-family="system-ui"><text x="26" y="43" font-size="14" font-weight="700" letter-spacing="3">MORNING BRIEF</text><text x="22" y="109" font-size="62" font-weight="900">晨间</text>
- <text x="28" y="141" font-weight="600" font-size="19">${d.day.slice(5,10).replace('-',' / ')}</text></g>
+ <text x="28" y="141" font-weight="600" font-size="19">${d.day.slice(5).replace('-',' / ')}</text></g>
  <path d="M0 221Q88 164 172 235T360 190V360H0" fill="#c64d36"/>
  <path d="M0 249Q80 290 189 241T360 225V360H0" fill="#663746"/>
  <path d="M0 245Q100 221 204 280T360 270V360H0" fill="#24243b"/>
  <path fill="none" stroke="#382538" stroke-width="3" d="M204 96q9 -3 14 4q4 -9 14 -9M245 75q7 -3 12 3q5 -7 12 -6"/>
  <g stroke="#ffdfb7" stroke-width="3" stroke-linecap="round">${Array.from({length:61},(_,i)=>{let h=2+Math.pow(Math.sin(i*.33+a),2)*14*Math.sin(i/61*Math.PI);return '<path d="M'+(30+i*5)+' '+(315-h)+'v'+2*h+'"/>'}).join('')}</g></svg>`
 }
-function panel(){
- let d=cur?.d||D
- $('#mini').innerHTML=$('#sleeve').innerHTML=art(d)
- $('#largeTitle').textContent=cur?.title||d.items[0].title
- $('#words').textContent=cur?.body||'点击播放，开始收听本期早报'
- $('#words').scrollTop=0
- $('#expand').textContent=$('footer').classList.contains('big')?'收起':'⌃'
+const $=id=>document.getElementById(id),audio=new Audio(),store=localStorage
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+const news=x=>['中国','国际'].includes(x.group)
+let days,d,brief=false,rows,times,indices,token=0,key,lengthSec,source,objectURL,ready=false,current=-1
+function appearance(){
+ document.body.classList.toggle('dark',store.night==='yes')
+ $('theme').textContent=store.night==='yes'?'日间':'夜间'
+ document.querySelector('main').style.fontSize=(store.fontSize||17)+'px'
 }
-function expand(){ $('footer').classList.toggle('big');panel() }
-$('#mini').onclick=$('#expand').onclick=$('#title').onclick=expand
-function jump(t){if(t==='今日')choose(0);else if(t==='播放')expand();else{[...$('#tabs').children].find(b=>b.textContent===t)?.click();$('#tabs').scrollIntoView()}}
-
-function calendar(){
- let [y,m]=month.split('-').map(Number),h='<div class=row><button onclick="move(-1)">‹</button>'+month+'<button onclick="move(1)">›</button></div><div id=cal>'
- for(let w of '日一二三四五六')h+='<small>'+w+'</small>'
- h+='<i></i>'.repeat(new Date(y,m-1,1).getDay())
- for(let i=1;i<=new Date(y,m,0).getDate();i++){
- let day=month+'-'+String(i).padStart(2,'0'),d=days.find(x=>x.day===day)
- h+='<button '+(d?'onclick="choose('+days.indexOf(d)+')"':'disabled')+' class="'+(day===D.day?'on':'')+'">'+i+(L['done'+day]?'✓':'')+'</button>'}
- $('#archive').innerHTML=h+'</div>'+days.filter(d=>d.day.startsWith(month)).map(d=>'<button onclick="choose('+days.indexOf(d)+')">'+d.day.slice(5)+' · '+esc(d.items[0].title)+'</button>').join('')
+$('theme').onclick=()=>{store.night=store.night==='yes'?'no':'yes';appearance()}
+$('font').onclick=()=>{store.fontSize=({17:19,19:21,21:17})[store.fontSize||17];appearance()}
+appearance()
+function elem(tag,text){let e=document.createElement(tag);e.textContent=text;return e}
+function articleList(){
+ const main=document.querySelector('main');main.replaceChildren()
+ rows=d.items.map((x,i)=>{
+ let a=document.createElement('article'),top=elem('div',''),btn=elem('button','')
+ top.className='row';top.append(elem('small',x.group+'  /  '+String(i+1).padStart(2,'0')),btn)
+ btn.onclick=()=>{let n=indices.indexOf(i);if(n>=0)jump(n)}
+ a.append(top,elem('h2',x.title))
+ for(let s of x.body.split('\n').filter(Boolean)){
+ let p=elem('p',s.replace(/^- /,'• ').replaceAll('**',''))
+ if(s.startsWith('重要程度'))p.className='flag'
+ a.append(p)}
+ for(let [label,u] of x.links){
+ if(!/^https?:\/\//.test(u))continue
+ let link=elem('a','↗ '+label);link.href=u;link.target='_blank';link.rel='noopener noreferrer';a.append(link)}
+ main.append(a);return a})
+ main.append(elem('p','没有匹配的新闻。'));main.lastChild.id='empty'
+ $('search').value='';filter()
 }
-function move(n){let [y,m]=month.split('-').map(Number);month=new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7);calendar()}
-function choose(i){D=days[i];tab='本期';$('#q').value='';draw();scrollTo(0,0)}
-function draw(){
- let s=$('#q').value.trim().toLowerCase()
- $('#date').textContent=D.day+'　星期'+'日一二三四五六'[new Date(D.day+'T12:00').getDay()]+'　/　'+(D===days[0]?'最新一期':'往期')
- $('#head').textContent=D.items[0].title
- $('#head').title=D.items.slice(0,3).map(x=>x.title).join(' · ');$('#stat').textContent=D.items.length+' 条新闻 · '+(D.times.length?'普通话音频':'设备朗读')+' · '+(D.day<'2026-12-31'?'历史精编':'07:30 截稿')
- $('#album').innerHTML=art(D);panel()
- $('#stat').textContent+=D.length?' · '+fmt(D.length):''
- $('#fast').hidden=!!D.times.length&&!D['times-quick']
- $('#fast').textContent='快速早报 '+(D['length-quick']?fmt(D['length-quick']):'')
- $('#start').textContent=L[D.day]?'▶ 继续收听':'▶ 收听本期'
- $('#down').hidden=$('#save').hidden=!D.times.length;$('#down').href=D.day+'.mp3?v=3'
- $('#mark').textContent=D.items.every(x=>L['fav'+x.id])?'取消整期收藏':'收藏本期'
- $('#tabs').replaceChildren()
- for(let t of [D===days[0]?'今日':'本期','中国','国际','科技','归档','收藏','稍后听','最近']){
- let b=document.createElement('button');b.textContent=t;b.className=!s&&(tab===t||tab==='今日'&&t==='本期'||tab==='本期'&&t==='今日')?'on':''
- b.onclick=()=>{tab=t;$('#q').value='';if(t==='今日')D=days[0];draw()};$('#tabs').append(b)}
- if(D!==days[0]){let b=document.createElement('button');b.textContent='回最新';b.onclick=()=>choose(0);$('#tabs').prepend(b)}
- $('#archive').innerHTML='';if(tab==='归档'&&!s)calendar()
- shown=s?all.filter(x=>(x.day+x.title+x.body).toLowerCase().includes(s)):tab==='收藏'?all.filter(x=>L['fav'+x.id]):tab==='稍后听'?all.filter(x=>L['later'+x.id]):tab==='最近'?all.filter(x=>L['seen'+x.id]).sort((a,b)=>L['seen'+b.id]-L['seen'+a.id]):D.items.filter(x=>['今日','本期','归档'].includes(tab)||tab===x.group||tab==='科技'&&/科技|人工智能|芯片|机器人|航天|GPU|算力|半导体|AI/.test(x.title+x.body))
- $('#count').textContent=shown.length+' 条 · '+(s?'搜索结果':tab)
- $('main').innerHTML=shown.map(x=>'<article data-no="'+String(x.i+1).padStart(2,'0')+'" id="n'+x.id+'"><div class=row><small class=grow>'+x.day+' · '+esc(x.group)+' '+(x.time!=null?fmt(x.time):'')+(L['seen'+x.id]?' · 已听':'')+'</small><button data-k="later">'+(L['later'+x.id]?'已加入':'稍后听')+'</button><button data-k="fav">'+(L['fav'+x.id]?'♥':'♡')+'</button></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p>'+x.links.map(([n,u])=>'<a rel="noopener noreferrer" target=_blank href="'+esc(u)+'">↗ '+esc(n)+'</a>').join('　')+'</article>').join('')||'暂无内容'
- shown.forEach((x,i)=>$('#n'+x.id).onclick=e=>{if(e.target.tagName==='A')return;let k=e.target.dataset.k;if(k){toggle(k+x.id);draw()}else begin(shown,i)})
- highlight(false)
-}
-function toggle(k){if(L[k])delete L[k];else L[k]=1}
-function highlight(scroll){$('article.active')?.classList.remove('active');let el=cur&&$('#n'+cur.id);if(el){el.classList.add('active');if(scroll&&$('#follow').checked)el.scrollIntoView({block:'center',behavior:'smooth'})}}
-function stop(){gen++;A.pause();S?.cancel();if(S?.paused)S.resume();running=false;$('#play').textContent='▶ 播放'}
-function begin(items,i=0,brief=false,resume=false){if(!items.length)return;queue=items;quick=brief;go(i,resume)}
-function go(i,resume=false){
- stop();if(i<0)i=0
- if(i>=queue.length){if(queue.length===cur.d.items.length){L['done'+cur.day]=1;delete L[cur.day];let d=days[days.indexOf(cur.d)+1];if(!cur.day.endsWith('-quick')&&d&&$('#loop').checked){choose(days.indexOf(d));begin(d.items,0,quick);return}}cur=null;$('#title').textContent='本列表播放完毕';panel();return}
- pos=i;cur=queue[i];let x=cur,g=gen,d=x.d
- let at=resume?Number(L[d.day+'at']):0
- L['seen'+x.id]=Date.now();if(!quick){L[d.day]=x.i+1;L[d.day+'at']=at||x.time||0}
- $('#title').textContent=x.title;panel();highlight(i>0&&!resume&&!$('footer').classList.contains('big'));running=true;$('#play').textContent='Ⅱ 暂停'
- $('#clock').textContent=(i+1)+'/'+queue.length
- if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:x.title,artist:'晨间 '+x.day})
- function speak(){
- if(gen!==g)return
- $('#seek').disabled=$('#skip').disabled=$('#back').disabled=true
- if(!S){stop();$('#title').textContent='当前浏览器不支持朗读，请阅读文字稿';return}
- let u=new SpeechSynthesisUtterance(x.title+'。'+(quick?x.body.split(/[。！？\n]/)[0].slice(0,50):x.body))
- u.lang='zh-CN';u.rate=Number($('#rate').value);u.onend=()=>{if(gen===g)go(i+1)};u.onerror=()=>{if(gen===g){stop();$('#title').textContent='朗读失败，请检查系统中文语音'}};S.speak(u)
+function filter(){let q=$('search').value.trim().toLowerCase()
+ rows.forEach((a,i)=>a.hidden=!(d.items[i].title+d.items[i].body).toLowerCase().includes(q))
+ $('empty').hidden=rows.some(a=>!a.hidden)}
+$('search').oninput=filter
+function show(){
+ const t=ready?audio.currentTime:0
+ $('time').textContent=lengthSec?fmt(t)+' / '+fmt(lengthSec):'文字版'
+ $('seek').value=t
+ $('play').textContent=audio.paused?(t>0&&!audio.ended?'▶ 继续':'▶ 播放'):'Ⅱ 暂停'
+ let i=Math.max(0,times.findLastIndex(n=>n<=t+.01))
+ if(current!==i){
+ current=i;rows.forEach((a,k)=>a.classList.toggle('active',indices[i]===k))
+ $('now').textContent=(brief?'速览 · ':'')+d.items[indices[i]].title
+ $('chapter').value=i
+ if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:$('now').textContent,artist:'晨间 '+d.day})
  }
- if(quick||!d.times.length)return speak()
- $('#seek').disabled=$('#skip').disabled=$('#back').disabled=false
- async function audio(){
- if(loaded!==x.day){
- let file=x.day+'.mp3?v=3',r=await window.caches?.match(file).catch(()=>null),blob=r&&await r.blob()
- if(gen!==g)return
- if(url)URL.revokeObjectURL(url);url=blob?URL.createObjectURL(blob):null;A.src=url||file;loaded=x.day}
- A.currentTime=at>=x.time&&at<(d.times[x.i+1]||Infinity)?at:x.time;A.playbackRate=+$('#rate').value;await A.play()
- }
- audio().catch(speak)
+ $('prev').disabled=!ready||i===0;$('next').disabled=!ready||i>=indices.length-1
 }
-function start(){begin(D.items,Math.min(D.items.length-1,+(L[D.day]||1)-1),false,true)}
-$('#start').onclick=start;$('#fast').onclick=()=>{
- if(!D['times-quick'])return begin(D.items,0,true)
- let d={...D,day:D.day+'-quick',times:D['times-quick']}
- d.items=D.items.map((x,i)=>({...x,d,day:d.day,time:d.times[i]}))
- begin(d.items)};$('#listplay').onclick=()=>begin(shown)
-$('#play').onclick=()=>{if(!cur)return start();if(running){if($('#seek').disabled&&S?.speaking){S.pause();running=false;$('#play').textContent='▶ 播放'}else stop()}else if(S?.paused){S.resume();running=true;$('#play').textContent='Ⅱ 暂停'}else go(pos,true)}
-$('#next').onclick=()=>cur&&go(pos+1);$('#prev').onclick=()=>cur&&go(pos-1)
-$('#rate').onchange=()=>{if(running)go(pos,true)}
-$('#sleep').onchange=e=>{clearTimeout(timer);if(+e.target.value)timer=setTimeout(stop,60000*e.target.value)}
-$('#mark').onclick=()=>{let remove=D.items.every(x=>L['fav'+x.id]);D.items.forEach(x=>{if(remove)delete L['fav'+x.id];else L['fav'+x.id]=1});draw()}
-$('#save').onclick=async()=>{try{await(await caches.open('voice')).add(D.day+'.mp3?v=3');alert('已缓存本期')}catch{alert('缓存失败，可尝试下载')}}
-$('#q').oninput=draw
-A.onended=()=>{if(running&&!quick)go(pos+1)}
-A.ontimeupdate=()=>{if(!cur||A.paused||quick||loaded!==cur.day)return
- let t=A.currentTime;L[cur.day+'at']=t;$('#seek').value=t/A.duration*1000||0;$('#clock').textContent=fmt(t)+' / '+fmt(A.duration)
- if(t>=cur.d.times[cur.i+1]){
- let x=queue[pos+1]
- if(x&&x.d===cur.d&&x.i===cur.i+1){
- pos++;cur=x;L[x.day]=x.i+1;L['seen'+x.id]=Date.now();$('#title').textContent=x.title;panel();highlight(!$('footer').classList.contains('big'))
- }else go(pos+1)
- }}
-function seek(t){if(!cur||quick||!cur.d.times.length)return;t=Math.max(0,Math.min(t,A.duration-.1));let d=cur.d;L[d.day+'at']=t;begin(d.items,d.times.filter(a=>a<=t).length-1,false,true)}
-$('#back').onclick=()=>seek(A.currentTime-15);$('#skip').onclick=()=>seek(A.currentTime+15);$('#seek').onchange=e=>seek(A.duration*e.target.value/1000)
-if(navigator.mediaSession)for(let [k,fn] of Object.entries({nexttrack:()=>go(pos+1),previoustrack:()=>go(pos-1),pause:stop,play:()=>go(pos,true)}))try{navigator.mediaSession.setActionHandler(k,()=>cur&&fn())}catch{}
+function remember(){if(ready&&key&&audio.currentTime>0)store[key]=audio.ended?0:audio.currentTime}
+function setReady(v){
+ ready=v
+ for(let id of ['seek','back','play','skip','chapter','rate'])$(id).disabled=!v
+ rows.forEach((a,i)=>{let b=a.querySelector('button'),n=indices.indexOf(i);b.hidden=n<0||!lengthSec;b.disabled=!v;b.textContent='▶ '+fmt(times[n]||0)})
+ show()
+}
+async function select(short=false){
+ let generation=++token;remember();ready=false;audio.pause();audio.removeAttribute('src');audio.load()
+ if(objectURL)URL.revokeObjectURL(objectURL);objectURL=null
+ brief=short;current=-1;let suffix=short?'-quick':''
+ times=d['times'+suffix]||[];lengthSec=d['length'+suffix]||0
+ indices=d.items.map((x,i)=>!short||news(x)?i:-1).filter(i=>i>=0)
+ key='pos:'+d.day+suffix+':'+d.key
+ source=d.day+suffix+'.mp3?v='+d.key
+ $('download').href=source;$('download').download=d.day+suffix+'.mp3'
+ $('download').hidden=$('save').hidden=!lengthSec
+ $('save').textContent='离线保存';$('save').disabled=false
+ $('full').textContent=lengthSec||d.length?'完整版 '+fmt(d.length):'全文'
+ $('quick').hidden=!d['length-quick'];$('quick').textContent='速览 '+fmt(d['length-quick']||0)
+ $('full').setAttribute('aria-pressed',!short);$('quick').setAttribute('aria-pressed',short)
+ $('chapter').replaceChildren(...indices.map((j,i)=>new Option(fmt(times[i]||0)+' · '+d.items[j].title,i)))
+ $('seek').max=lengthSec||1
+ $('notice').textContent=lengthSec?'音频加载中…':'本期音频已过保留期，全文仍可阅读。'
+ setReady(false);if(!lengthSec)return
+ let r=await window.caches?.match(source).catch(()=>null),blob=r&&await r.blob()
+ if(token!==generation)return
+ if(blob){objectURL=URL.createObjectURL(blob);$('save').textContent='已离线保存';$('save').disabled=true;$('download').href=objectURL}
+ audio.onloadedmetadata=()=>{
+ if(generation!==token)return
+ audio.playbackRate=Number($('rate').value)
+ let p=Number(store[key]||0)
+ if(p>0&&p<audio.duration-.5)audio.currentTime=p
+ $('notice').textContent='';setReady(true)}
+ audio.onerror=()=>{if(generation===token&&audio.getAttribute('src')){$('notice').textContent='音频未能加载，请联网重试或切换日期。';setReady(false)}}
+ audio.preload='metadata';audio.src=objectURL||source
+}
+function dateChanged(){
+ remember();d=days[+$('date').value];$('album').innerHTML=art(d)
+ $('headline').textContent=d.items.find(news).title
+ $('meta').textContent='中国 10 条 · 国际 10 条 · 深度观察'
+ articleList();select()
+}
+$('date').onchange=dateChanged
+$('full').onclick=()=>{if(brief||!ready)select()}
+$('quick').onclick=()=>{if(!brief||!ready)select(true)}
+async function play(){try{await audio.play()}catch(e){if(e.name!=='AbortError')$('notice').textContent='播放失败，请检查网络后重试。'}}
+function jump(i){if(!ready||i<0||i>=indices.length)return
+ audio.currentTime=times[i];show();$('search').value='';filter()
+ rows[indices[i]].scrollIntoView({block:'start'});play()}
+$('chapter').onchange=()=>jump(+$('chapter').value)
+$('play').onclick=()=>audio.paused?play():audio.pause()
+$('prev').onclick=()=>jump(current-1);$('next').onclick=()=>jump(current+1)
+function seek(t){if(ready){audio.currentTime=Math.max(0,Math.min(audio.duration,t));show();store[key]=audio.currentTime}}
+$('back').onclick=()=>seek(audio.currentTime-15);$('skip').onclick=()=>seek(audio.currentTime+15)
+$('seek').oninput=()=>seek(+$('seek').value)
+$('rate').value=store.rate||'1';$('rate').onchange=()=>{store.rate=$('rate').value;audio.playbackRate=Number(store.rate)}
+for(let e of ['timeupdate','play','pause','ended','seeked'])audio.addEventListener(e,()=>{if(ready){remember();show()}})
+window.addEventListener('pagehide',remember)
+$('save').onclick=async()=>{
+ const g=token,file=source;$('save').disabled=true;$('save').textContent='保存中…'
+ try{let c=await caches.open('morning-audio');await c.add(file);if(g===token)$('save').textContent='已离线保存'}
+ catch{if(g===token){$('save').disabled=false;$('save').textContent='重试保存';$('notice').textContent='离线保存失败，请检查网络与可用空间。'}}}
+if(navigator.mediaSession)for(let [k,f] of Object.entries({previoustrack:()=>jump(current-1),nexttrack:()=>jump(current+1),play,pause:()=>audio.pause()}))try{navigator.mediaSession.setActionHandler(k,f)}catch{}
 if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js')
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>{
- days=data;D=days[0];month=D.day.slice(0,7);tab='今日'
- all=days.flatMap(d=>d.items.map((x,i)=>Object.assign(x,{id:d.day+'-'+i,day:d.day,i,d,time:d.times[i]})))
- draw()
- window.caches?.open('voice').then(async c=>{for(let r of await c.keys())if(!days.some(d=>d.times.length&&r.url.endsWith('/'+d.day+'.mp3?v=3')))await c.delete(r)})
-}).catch(()=>$('#head').textContent='早报加载失败，请联网重试')
-</script></html>
+ days=data
+ $('date').replaceChildren(...days.map((x,i)=>new Option(x.day+(i?'':' · 最新'),i)))
+ dateChanged()
+ window.caches?.open('morning-audio').then(async c=>{for(let r of await c.keys())if(!days.some(x=>x.length&&r.url.endsWith('v='+x.key)))await c.delete(r)}).catch(()=>{})
+}).catch(()=>$('headline').textContent='未能加载早报，请联网刷新')
+</script></body></html>

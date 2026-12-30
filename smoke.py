@@ -1,28 +1,106 @@
-import http.server,threading,os
+"""Exercise the production bundle with a real browser and the published media."""
+import os,threading,http.server,json,subprocess as sp,functools,math
+from pathlib import Path
 from playwright.sync_api import sync_playwright
-os.chdir('dist')
-h=http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPRequestHandler)
-threading.Thread(target=h.serve_forever,daemon=True).start()
+from playwright.sync_api import expect
+days=json.loads(Path('dist/data.json').read_text())
+for d in days:
+ raw=Path('news/'+d['day'].replace('-','/')[:7]+'/'+d['day']+'.md').read_text()
+ body='\n'.join(x['body'] for x in d['items'])
+ for line in raw.splitlines():
+  s=line.strip()
+  if not s or s.startswith(('#','[','---')):continue
+  if raw.index(line)>raw.index('# 一、'):assert s in body,s
+ assert all('重要程度为' in x['body'] for x in d['items'] if x['group'] in ('中国','国际'))
+ for suffix in ('','-quick'):
+  if not d.get('length'+suffix):continue
+  f='dist/'+d['day']+suffix+'.mp3'
+  seconds=float(sp.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f]))
+  offsets=d['times'+suffix]
+  assert abs(d['length'+suffix]-seconds)<.3 and offsets[0]==0
+  assert all(a<b for a,b in zip(offsets,offsets[1:]+[seconds]))
+  assert len(offsets)==(20 if suffix else len(d['items']))
+  sp.check_call(['ffmpeg','-xerror','-v','error','-i',f,'-f','null','-'])
+  print('Decoded',f,seconds,len(offsets),flush=True)
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*args):pass
+ def copyfile(self,*args):
+  try:super().copyfile(*args)
+  except (ConnectionResetError,BrokenPipeError):pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory='dist'))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+addr='http://127.0.0.1:'+str(server.server_port)+'/'
 with sync_playwright() as p:
- b=p.chromium.launch(channel='chrome',args=['--no-sandbox'])
- for w in [375,1280]:
-  t=b.new_page(viewport=dict(width=w,height=820))
-  t.goto('http://localhost:'+str(h.server_port))
-  t.wait_for_selector('article')
-  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
-  t.click('#expand');assert t.locator('#full').is_visible();t.click('#full button')
-  if t.evaluate('D.times.length>0'):
-   t.click('#start');t.wait_for_function('A.currentTime>0.1');t.click('#expand');t.click('#next');t.wait_for_function('cur.i===1');t.click('#play');t.click('#full button')
-  t.click('[data-k=fav]')
-  t.locator('#tabs').get_by_text('收藏',exact=True).click()
-  assert t.locator('article').count()==1
-  t.fill('#q','人工智能法')
-  assert t.locator('article').count()>=1
-  t.get_by_text('归档',exact=True).click()
-  t.click('#cal button:enabled')
-  t.evaluate('navigator.serviceWorker.ready.then(()=>true)')
-  t.wait_for_timeout(500)
-  t.context.set_offline(True)
-  t.reload()
-  t.wait_for_selector('article')
+ browser=p.chromium.launch(channel='chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+ for width in [375,1280,320,430,768]:
+  t=browser.new_page(viewport=dict(width=width,height=812))
+  errors=[]
+  t.on('pageerror',lambda e:errors.append(str(e)))
+  t.set_default_timeout(12000)
+  E=t.evaluate; W=t.wait_for_function; C=t.click
+  t.goto(addr);t.wait_for_selector('article')
+  assert not t.locator('nav,footer').count()
+  assert E("!document.body.innerText.match(/收藏|稍后听|★|☆/)")
+  def layout():
+   assert E('document.documentElement.scrollWidth<=innerWidth'),width
+   assert E("Array.from(document.querySelectorAll('button,select')).filter(x=>x.offsetWidth).every(x=>x.getBoundingClientRect().right<=innerWidth+1)")
+  layout()
+  for size in (19,21,17):
+   C('#font');assert E("getComputedStyle(document.querySelector('main')).fontSize")==str(size)+'px';layout()
+  C('#theme');assert E("document.body.classList.contains('dark')")
+  C('#theme');assert not E("document.body.classList.contains('dark')")
+  if width not in (375,1280):
+   t.close();continue
+  for n,day in enumerate(days[:2]):
+   t.select_option('#date',str(n))
+   W('d.day==="'+day['day']+'"')
+   assert t.locator('article').count()==len(day['items'])
+   assert t.locator('article a').count()>=20
+   assert E("Array.from(document.querySelectorAll('article a')).every(a=>a.href.startsWith('http')&&a.target==='_blank')")
+   assert E("rows.every((a,i)=>d.items[i].body.trim().split('\\n').every(s=>a.textContent.includes(s.replace(/^- /,'• ').replaceAll('**',''))))")
+   t.fill('#search','xyzzzz987654');expect(t.locator('#empty')).to_be_visible()
+   t.fill('#search',day['items'][1]['title']);assert t.locator('article:visible').count()>=1
+   t.fill('#search','');layout()
+   if not day.get('length'):
+    assert t.is_disabled('#play');continue
+   W('ready&&!brief&&audio.paused')
+   for short in (False,True):
+    if short:C('#quick')
+    W('ready&&brief==='+str(short).lower())
+    assert E("audio.src.includes(d.day+(brief?'-quick':'')+'.mp3')")
+    C('#play');W('!audio.paused&&audio.currentTime>0.05')
+    C('#play');W('audio.paused')
+    for r in ['.75','1.25','1.5','2','1']:
+     t.select_option('#rate',r);assert E('audio.playbackRate')==float(r)
+    E('seek(0)');C('#skip');assert abs(E('audio.currentTime')-15)<.5
+    C('#back');assert E('audio.currentTime')<.5
+    t.locator('#seek').press('ArrowRight');assert E('audio.currentTime')>0
+    C('#next');W('current===1&&!audio.paused')
+    C('#prev');W('current===0&&audio.currentTime<2');assert t.is_disabled('#prev')
+    t.select_option('#chapter',str(len(day['times-quick' if short else 'times'])-1))
+    W('current===times.length-1');assert t.is_disabled('#next')
+    assert E('Math.abs(audio.currentTime-times[current])<2')
+    for j in E('indices'):
+     t.locator('article button').nth(j).click()
+     W('indices[current]==='+str(j)+'&&!audio.paused')
+     assert E('Math.abs(audio.currentTime-times[current])<3')
+    C('#play');W('audio.paused')
+    with t.expect_download() as ev:C('#download')
+    download=ev.value
+    assert download.suggested_filename==day['day']+('-quick' if short else '')+'.mp3'
+    assert download.path().stat().st_size==Path('dist',download.suggested_filename).stat().st_size
+    print('PASS transport, download, every chapter',width,n,short,flush=True)
+   C('#full');W('ready&&!brief')
+   E('seek(37)');C('#play');W('!audio.paused')
+  t.select_option('#date','0');W('ready&&!brief&&audio.paused')
+  if days[0].get('length'):
+   E('seek(42)');t.reload();W('ready&&Math.abs(audio.currentTime-42)<1')
+   E('navigator.serviceWorker.ready.then(()=>true)');W('!!navigator.serviceWorker.controller')
+   C('#save');expect(t.locator('#save')).to_have_text('已离线保存',timeout=25000)
+   t.context.set_offline(True);t.reload();W('ready&&audio.src.startsWith("blob:")')
+   C('#play');W('!audio.paused&&audio.currentTime>42.1')
+   t.context.set_offline(False)
+  assert not errors,errors
+  print('PASS layout, theme, fonts, transcript, dates, resume and offline',width,flush=True)
   t.close()
+ browser.close()

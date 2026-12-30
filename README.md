@@ -1,16 +1,13 @@
 # 晨间 · Morning Brief
 
-[早报网站](https://caojunsheng.github.io/daily_news/) · [音频](https://github.com/Caojunsheng/daily_news/releases) · [发布记录](https://github.com/Caojunsheng/daily_news/actions)
+[打开单页早报](https://caojunsheng.github.io/daily_news/) · [音频](https://github.com/Caojunsheng/daily_news/releases) · [测试和部署](https://github.com/Caojunsheng/daily_news/actions)
 
-北京时间 07:30 截稿，生成后发布。2026-12-29 和 30 为原 08:00 版的历史精编。手机可通过 Safari 添加到主屏幕。收藏和进度仅在当前浏览器保存。完整稿另合成新闻男声速览，短精编不重复生成速览。点击底部封面展开播放器，快速版朗读各条摘要，时长随内容和设备语速变化。
+北京时间 07:30 截稿。选日期即可阅读全文，默认完整版，另有速览。语音按正文自然时长生成。音频保留当天和前六天，过期仍可阅读全文。浏览器本地进度按日期和版本独立记录，离线保存仅对该设备有效。
 
-## 编辑
-新增 news/YYYY/MM/YYYY-MM-DD.md。一级标题为日期，二级标题为中国或国际，三级标题为新闻标题。下方写一句摘要、正文段落、独立一行的 Markdown 来源链接。纯文本，不嵌 HTML。公开内容不含私人信息。
+## 编辑与发布
 
-## 发布
-Settings → Pages → Source 选择 GitHub Actions。若首次启用后尚未发布，在 Actions → Morning → Run workflow 手动重跑。每天北京时间 00:08 另有清理构建，运行时间受 GitHub 排队影响。只删除 voice-日期 格式且早于北京当天减六天的 Release 和对应标签。不要用这个前缀命名其他发布。手动下载、离线副本与历史构建产物不受这个清理保证。
+请以 news/2026/12/2026-12-30.md 为完整示例。目录 news/YYYY/MM/YYYY-MM-DD.md。使用一级标题“一、今日头条速览”“二、中国十大新闻”“三、国际十大新闻”“四、今日深度观察”。二、三各十个二级标题，格式为两位数字、全角分隔符和标题。每个新闻先写一句中文重要程度，再写完整多段报道，文末独立一行 Markdown 来源链接。四包含二级分析标题和结束语。数据写成口语，勿用表格、星号或私人信息。
 
-构建将公开正文送至 Microsoft Edge 在线语音服务（非官方 edge-tts 客户端），失败时使用浏览器语音，无需密钥。各条合成为一个 MP3 并保留时间表。无音频时不支持秒级定位。已缓存的本地语音在下次联网加载新目录后清理。
+提交 main 后自动运行。完整音轨含开场、全部新闻和分析。速览单独合成。仅公开稿件发送至 Edge 在线语音服务。每天北京时间 00:08 另有清理构建，删除过期的 voice-日期 Release 和标签。已下载文件不受影响。
 
-## 本地
-Python 3.11+ 运行 python build.py，再运行 python -m http.server 8000 -d dist。不要在本地设置 GH_TOKEN，带此变量会对仓库 Release 执行同步与清理。无框架依赖，网页使用原生 JS、Web Audio 媒体元素和 Service Worker。
+本地不要设置 GH_TOKEN，否则会操作 Release。python build.py 构建文字版，python -m http.server 8000 -d dist 预览。线上构建使用 FFmpeg、edge-tts、GitHub CLI 和 Playwright。测试失败阻止部署。

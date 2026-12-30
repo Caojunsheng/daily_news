@@ -77,7 +77,7 @@ for f in sorted(Path('news').glob('*/*/*.md'),reverse=True):
  dt.date.fromisoformat(day)
  raw=f.read_text()
  assert '# 一、' in raw
- items=[];group='';x=None
+ items=[];group='';x=None;intro=''
  for line in raw.splitlines():
   s=line.strip()
   if s.startswith('# '):
@@ -85,9 +85,10 @@ for f in sorted(Path('news').glob('*/*/*.md'),reverse=True):
    x=None
    if group!='头条':continue
    s='## 今日头条速览'
+  if x is None and group and s and not s.startswith('#') and s!='---':intro+=s+'\n'
   if s.startswith('## '):
    assert group
-   x=dict(title=re.sub(r'^\d+｜','',s[3:]),group=group,body='',links=[])
+   x=dict(title=re.sub(r'^\d+｜','',s[3:]),group=group,body=intro,links=[]);intro=''
    items.append(x)
   elif x is not None and s and s!='---':
    links=re.findall(r'\[([^\]]+)\]\((https?://[^\s)]+)\)',s)
@@ -98,7 +99,7 @@ for f in sorted(Path('news').glob('*/*/*.md'),reverse=True):
   assert len(news)==10
   for x in news:
    assert len(x['body'].splitlines())>=3 and x['links'],x['title']
-   x['brief']=x['title']+'。'+re.split('[。！？]',next(s for s in x['body'].splitlines() if '重要程度' not in s))[:1][0][:60]+'。'
+   x['brief']=x['title']+'。'+re.split('[。！？]',next(s for s in x['body'].splitlines() if '重要程度' not in s))[:1][0]+'。'
  total=sum(len(x['body']) for x in items)
  print(day,len(items),total,flush=True)
  assert not re.search('[★☆|]',raw) and items[0]['group']=='头条' and items[-1]['group']=='观察'
