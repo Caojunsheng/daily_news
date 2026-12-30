@@ -23,6 +23,33 @@ for d in days:
   sp.check_call(['ffmpeg','-xerror','-v','error','-i',f,'-f','null','-'])
   print('Decoded',f,seconds,len(offsets),flush=True)
 class Handler(http.server.SimpleHTTPRequestHandler):
+ def do_GET(self):
+  # Mirror GitHub Pages byte ranges so the browser can seek before a file finishes loading.
+  r=self.headers.get('Range','')
+  if r.startswith('bytes=') and self.path.split('?')[0].endswith('.mp3'):
+   f=Path(self.translate_path(self.path))
+   if not f.exists():return self.send_error(404)
+   first,last=r[6:].split('-')
+   size=f.stat().st_size
+   start=int(first or 0);end=min(size-1,int(last or size-1))
+   if start>end:return self.send_error(416)
+   self.send_response(206)
+   self.send_header('Content-Range',f'bytes {start}-{end}/{size}')
+   self.send_header('Accept-Ranges','bytes')
+   self.send_header('Content-Length',str(end-start+1))
+   self.send_header('Content-Type','audio/mpeg')
+   self.end_headers()
+   with f.open('rb') as src:
+    src.seek(start)
+    try:
+     left=end-start+1
+     while left:
+      chunk=src.read(min(left,65536))
+      if not chunk:break
+      self.wfile.write(chunk);left-=len(chunk)
+    except (ConnectionResetError,BrokenPipeError):pass
+   return
+  super().do_GET()
  def log_message(self,*args):pass
  def copyfile(self,*args):
   try:super().copyfile(*args)
@@ -52,7 +79,8 @@ with sync_playwright() as p:
   if width not in (375,1280):
    t.close();continue
   for n,day in enumerate(days[:2]):
-   t.select_option('#date',str(n))
+   
+   if n:t.select_option('#date',str(n))
    W('d.day==="'+day['day']+'"')
    assert t.locator('article').count()==len(day['items'])
    assert t.locator('article a').count()>=20
@@ -72,7 +100,7 @@ with sync_playwright() as p:
     C('#play');W('audio.paused')
     for r in ['.75','1.25','1.5','2','1']:
      t.select_option('#rate',r);assert E('audio.playbackRate')==float(r)
-    E('seek(0)');C('#skip');assert abs(E('audio.currentTime')-15)<.5
+    E('seek(0)');C('#skip');assert abs(E('audio.currentTime')-15)<.5,E('[audio.currentTime,audio.duration,audio.seekable.length]')
     C('#back');assert E('audio.currentTime')<.5
     t.locator('#seek').press('ArrowRight');assert E('audio.currentTime')>0
     C('#next');W('current===1&&!audio.paused')
@@ -92,9 +120,9 @@ with sync_playwright() as p:
     print('PASS transport, download, every chapter',width,n,short,flush=True)
    C('#full');W('ready&&!brief')
    E('seek(37)');C('#play');W('!audio.paused')
-  t.select_option('#date','0');W('ready&&!brief&&audio.paused')
+  t.select_option('#date','0')
   if days[0].get('length'):
-   E('seek(42)');t.reload();W('ready&&Math.abs(audio.currentTime-42)<1')
+   W('ready&&!brief&&audio.paused');E('seek(42)');t.reload();W('ready&&Math.abs(audio.currentTime-42)<1')
    E('navigator.serviceWorker.ready.then(()=>true)');W('!!navigator.serviceWorker.controller')
    C('#save');expect(t.locator('#save')).to_have_text('已离线保存',timeout=25000)
    t.context.set_offline(True);t.reload();W('ready&&audio.src.startsWith("blob:")')

@@ -115,7 +115,7 @@ function show(){
  }
  $('prev').disabled=!ready||i===0;$('next').disabled=!ready||i>=indices.length-1
 }
-function remember(){if(ready&&key&&audio.currentTime>0)store[key]=audio.ended?0:audio.currentTime}
+function remember(){if(ready&&key&&Number.isFinite(audio.currentTime))store[key]=audio.ended?0:audio.currentTime}
 function setReady(v){
  ready=v
  for(let id of ['seek','back','play','skip','chapter','rate'])$(id).disabled=!v
@@ -133,6 +133,7 @@ async function select(short=false){
  $('download').href=source;$('download').download=d.day+suffix+'.mp3'
  $('download').hidden=$('save').hidden=!lengthSec
  $('save').textContent='离线保存';$('save').disabled=false
+ $('full').disabled=!d.length
  $('full').textContent=lengthSec||d.length?'完整版 '+fmt(d.length):'全文'
  $('quick').hidden=!d['length-quick'];$('quick').textContent='速览 '+fmt(d['length-quick']||0)
  $('full').setAttribute('aria-pressed',!short);$('quick').setAttribute('aria-pressed',short)
@@ -140,7 +141,7 @@ async function select(short=false){
  $('seek').max=lengthSec||1
  $('notice').textContent=lengthSec?'音频加载中…':'本期音频已过保留期，全文仍可阅读。'
  setReady(false);if(!lengthSec)return
- let r=await window.caches?.match(source).catch(()=>null),blob=r&&await r.blob()
+ let saved=await window.caches?.open('morning-audio').catch(()=>null),r=await saved?.match(source).catch(()=>null),blob=r&&await r.blob()
  if(token!==generation)return
  if(blob){objectURL=URL.createObjectURL(blob);$('save').textContent='已离线保存';$('save').disabled=true;$('download').href=objectURL}
  audio.onloadedmetadata=()=>{
@@ -179,11 +180,12 @@ $('save').onclick=async()=>{
  try{let c=await caches.open('morning-audio');await c.add(file);if(g===token)$('save').textContent='已离线保存'}
  catch{if(g===token){$('save').disabled=false;$('save').textContent='重试保存';$('notice').textContent='离线保存失败，请检查网络与可用空间。'}}}
 if(navigator.mediaSession)for(let [k,f] of Object.entries({previoustrack:()=>jump(current-1),nexttrack:()=>jump(current+1),play,pause:()=>audio.pause()}))try{navigator.mediaSession.setActionHandler(k,f)}catch{}
-if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js')
+if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{})
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>{
  days=data
  $('date').replaceChildren(...days.map((x,i)=>new Option(x.day+(i?'':' · 最新'),i)))
  dateChanged()
- window.caches?.open('morning-audio').then(async c=>{for(let r of await c.keys())if(!days.some(x=>x.length&&r.url.endsWith('v='+x.key)))await c.delete(r)}).catch(()=>{})
+ window.caches?.open('voice').then(async c=>{for(let r of await c.keys())if(r.url.startsWith(new URL('./',location.href).href)&&r.url.includes('.mp3'))await c.delete(r)}).catch(()=>{})
+ window.caches?.open('morning-audio').then(async c=>{for(let r of await c.keys())if(r.url.startsWith(new URL('./',location.href).href)&&!days.some(x=>x.length&&r.url.endsWith('v='+x.key)))await c.delete(r)}).catch(()=>{})
 }).catch(()=>$('headline').textContent='未能加载早报，请联网刷新')
 </script></body></html>
