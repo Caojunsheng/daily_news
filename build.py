@@ -43,7 +43,10 @@ def spoken(x):
 def voice(day,items):
  tag='voice-'+day
  meta=out/(day+'.json')
- key=hashlib.sha256(('full-v1'+json.dumps(items)).encode()).hexdigest()
+ # Source-only edits do not affect audio. Retain keys for the two initial releases.
+ previous={'bb1d4e9c46db7af4abf00e4bf5698a9827b8ec5ab889c7d893f1e58320764e6a': '3c79e4999a0ec99248bc53d13922442b88135682b8086ab236e0864d943473f1', '88996ce0bfb3b11b7fce6be2523e09596340c4321d6de10a3cf196850774ed8c': 'e77ea7c04533a7482087b129054ac0f121204bbab2df47f5764df8d5aa2c82e1'}
+ digest=hashlib.sha256(('full-v1'+json.dumps([dict(x,links=[]) for x in items])).encode()).hexdigest()
+ key=previous.get(digest,digest)
  if tag in tags:
   gh('release','download',tag,'-D','dist','-p',meta.name)
   old=json.loads(meta.read_text())
